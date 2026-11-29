@@ -1,0 +1,75 @@
+---
+import { ablations, suites } from '../data/results';
+import AblationDiagram from './AblationDiagram.astro';
+
+const descriptions = {
+  'no-denoising': 'Deep-only prefix, with the final score-based refinement removed.',
+  'prefix-all': 'Context tokens condition all six blocks, instead of only the deep block.',
+  'adaln-all': 'Adaptive layer normalization replaces prefix conditioning in all six blocks.',
+};
+
+// The axis starts at 86, not 0: these are positions on a scale, not bar lengths.
+const LOW = 86;
+const HIGH = 100;
+const ticks = [88, 92, 96, 100];
+const at = (value: number) => ((value - LOW) / (HIGH - LOW)) * 100;
+// Suite scores carry one decimal; the average of four suites is exact to two.
+const places = (index: number) => (index === 4 ? 2 : 1);
+const signed = (value: number, digits = 1) => `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(digits)}`;
+const first = ablations.variants[0];
+---
+
+<section class="section-block shell" id="ablations" aria-labelledby="ablations-title">
+  <div class="section-heading">
+    <h2 id="ablations-title">Ablation</h2>
+  </div>
+
+  <div class="chart ablation" data-ablation data-low={LOW} data-high={HIGH} data-selected="0">
+    <div class="variant-cards" role="group" aria-label="Highlight an ablation variant; select it again to show all">
+      {ablations.variants.map((variant, index) => (
+        <label class="variant-card" data-values={variant.values.join(',')} data-short={['w/o denoising', 'Prefix', 'AdaLN'][index]} data-variant={index}>
+          <input type="checkbox" name="ablation-variant" value={index} checked={index === 0} aria-labelledby={`variant-title-${index} variant-delta-${index}`} aria-describedby={`variant-description-${index}`}>
+          <span class="variant-title" id={`variant-title-${index}`}>{variant.title}</span>
+          <span class="variant-delta" id={`variant-delta-${index}`}>{signed(variant.values[4] - ablations.full[4], 2)} points on average</span>
+          <AblationDiagram variant={variant.key as keyof typeof descriptions} />
+          <span class="sr-only" id={`variant-description-${index}`}>{descriptions[variant.key as keyof typeof descriptions]}</span>
+        </label>
+      ))}
+    </div>
+
+    <div class="dumbbell">
+        <p class="chart-legend db-legend">
+          <span><i class="key key-ours"></i>NF-VLA</span>
+          {ablations.variants.map((variant, i) => <span data-series-id={i} data-highlighted={i === 0 ? "true" : "false"}><i class="key key-variant" data-variant={i}></i>{variant.short}</span>)}
+        </p>
+      <div class="db-head" aria-hidden="true">
+
+        <span class="db-figures"><span>NF-VLA</span><span data-variant-name>{first.short}</span><span></span></span>
+      </div>
+      <ul class="db-list" aria-label="Success rate by suite, full model and all three ablation variants">
+        {suites.map((suite, index) => (
+          <li class="db-row" data-full={ablations.full[index]} data-places={places(index)}>
+            <span class="db-label">{suite}</span>
+            <span class="db-plot">
+              <span class="db-track">
+                {ticks.map(tick => <i class="db-grid" style={`left:${at(tick)}%`}></i>)}
+                {ablations.variants.map((variant, i) => (
+                  <span class="db-series" data-variant={i} data-series-id={i} data-highlighted={i === 0 ? 'true' : 'false'}>
+                    <span class="sr-only">{variant.short}: {variant.values[index].toFixed(places(index))}%</span>
+                    <span class="db-link" style={`left:${at(Math.min(variant.values[index], ablations.full[index]))}%;width:${Math.abs(at(variant.values[index]) - at(ablations.full[index]))}%`}></span>
+                    <i class="db-dot db-dot-variant" style={`left:${at(variant.values[index])}%`} title={`${variant.short}: ${variant.values[index].toFixed(places(index))}%`}></i>
+
+                  </span>
+                ))}
+                <i class="db-dot db-dot-ours" style={`left:${at(ablations.full[index])}%`} title={`NF-VLA: ${ablations.full[index].toFixed(places(index))}%`}></i>
+              </span>
+            </span>
+            <span class="db-figures"><span class="db-ours">{ablations.full[index].toFixed(places(index))}</span><span class="db-variant" data-variant-value>{first.values[index].toFixed(places(index))}</span><span class="db-delta" data-variant-delta>{signed(first.values[index] - ablations.full[index], places(index))}</span></span>
+          </li>
+        ))}
+      </ul>
+
+    </div>
+  </div>
+
+</section>

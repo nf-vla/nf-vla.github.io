@@ -1,0 +1,60 @@
+---
+import { BLOCKS, PLOT, STAGE_NAMES, plotX, plotY } from '../scripts/flow-geometry.js';
+import { FIRST_SEED, createFlow, noise } from '../scripts/toyflow.js';
+
+// Rendered at build time at the action end, so the figure is complete without JavaScript.
+const actions = createFlow().sample(noise(FIRST_SEED))[0];
+const points = actions.map((value, index) => `${plotX(index).toFixed(1)},${plotY(value).toFixed(1)}`).join(' ');
+const shallow = BLOCKS.filter(block => block.kind === 'shallow');
+const deep = BLOCKS.find(block => block.kind === 'deep')!;
+const gate = BLOCKS.find(block => block.kind === 'gate')!;
+// Geometry is stored in training order; the screen runs the other way (noise left, actions right).
+const middle = (from: number, to: number) => `${((1 - (from + to) / 2) * 100).toFixed(2)}%`;
+---
+
+<!-- SECTION: Lead visual. An exact toy flow the reader can pull through its blocks. -->
+<figure class="flow shell" id="flow" data-flow>
+  <div class="flow-panel">
+    <div class="flow-toolbar" data-enhance hidden>
+      <div class="segmented" role="radiogroup" aria-label="Direction through the flow" data-segmented>
+        <span class="segmented-thumb" aria-hidden="true"></span>
+        <label><input type="radio" name="flow-direction" value="sample" checked><span>Sampling</span></label>
+        <label><input type="radio" name="flow-direction" value="train"><span>Training</span></label>
+      </div>
+      <button class="button button-quiet" type="button" data-flow-resample><svg class="icon" aria-hidden="true"><use href="#icon-shuffle"/></svg>New noise</button>
+    </div>
+
+    <div class="flow-stage">
+      <div class="flow-rail">
+        <span class="flow-line" aria-hidden="true"></span>
+        {BLOCKS.map(block => (
+          <span class="flow-frame" data-kind={block.kind} style={`--from:${(1 - block.to).toFixed(2)};--to:${(1 - block.from).toFixed(2)}`} aria-hidden="true"></span>
+        ))}
+
+        <p class="flow-label flow-label-top" style={`--at:${middle(gate.from, gate.to)}`}><span data-flow-gate>Tweedie step</span></p>
+        <p class="flow-label flow-label-top flow-context" style={`--at:${middle(deep.from, deep.to)}`}>
+          <span class="flow-tokens" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span><strong>Context prefix</strong> <span class="flow-sub">image, instruction, proprioception</span></span>
+        </p>
+        <span class="flow-lead" style={`--at:${middle(deep.from, deep.to)}`} aria-hidden="true"></span>
+
+        <p class="flow-label flow-label-bottom" style="--at:0%"><strong>Latent</strong></p>
+        <p class="flow-label flow-label-bottom" style={`--at:${middle(shallow[0].from, shallow[shallow.length - 1].to)}`}><strong><span class="flow-long">5 shallow blocks</span><span class="flow-short">Shallow ×5</span></strong></p>
+        <p class="flow-label flow-label-bottom" style={`--at:${middle(deep.from, deep.to)}`}><strong><span class="flow-long">Deep block</span><span class="flow-short">Deep</span></strong></p>
+        <p class="flow-label flow-label-bottom" style="--at:100%"><strong>Actions</strong></p>
+
+        <div class="flow-card" role="slider" tabindex="0" aria-label="Action chunk position in the flow" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax={STAGE_NAMES.length - 1} aria-valuenow={STAGE_NAMES.length - 1} aria-valuetext={STAGE_NAMES[0]}>
+          <span class="flow-symbol" aria-hidden="true">Â</span>
+          <span class="flow-handle" aria-hidden="true"></span>
+          <svg class="flow-plot" viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} aria-hidden="true">
+            <line class="flow-zero" x1="10" x2={PLOT.width - 10} y1={PLOT.height / 2} y2={PLOT.height / 2} />
+            <polyline points={points} />
+            {actions.map((value, index) => <circle cx={plotX(index).toFixed(1)} cy={plotY(value).toFixed(1)} r="4.4" />)}
+          </svg>
+          <span class="flow-grip" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</figure>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Three shallow blocks and one deep block. -->
+  <style>
+    rect.ground { fill: #1d1d1f; }
+    .block { fill: #5598e7; }
+    @media (prefers-color-scheme: dark) { rect.ground { fill: #f3f3f5; } .block { fill: #2a78d6; } }
+  </style>
+  <rect class="ground" width="32" height="32" rx="7"/>
+  <rect class="block" x="5" y="10" width="3" height="12" rx="1.2"/>
+  <rect class="block" x="10" y="10" width="3" height="12" rx="1.2"/>
+  <rect class="block" x="15" y="10" width="3" height="12" rx="1.2"/>
+  <rect class="block" x="20" y="6" width="7" height="20" rx="2"/>
+</svg>

@@ -1,0 +1,26 @@
+---
+const authors: { name: string; affiliation: number; href: string }[] = [
+  { name: 'Ruichen Deng', affiliation: 1, href: 'https://ruichendeng.com/' },
+  { name: 'Qinyu Zhao', affiliation: 2, href: 'https://www.linkedin.com/in/qinyu-zhao/' },
+  { name: 'Yong-Hyun Park', affiliation: 1, href: 'https://enkeejunior1.github.io/' },
+  { name: 'Mutian Tong', affiliation: 1, href: 'https://oriontmt.github.io/' },
+  { name: 'Liang Zheng', affiliation: 2, href: 'https://zheng-lab-anu.github.io/' },
+  { name: 'Jiatao Gu', affiliation: 1, href: 'https://jiataogu.me/' },
+];
+---
+
+<section class="publication-header" id="top" aria-labelledby="project-title">
+  <div class="shell">
+    <h1 id="project-title"><span class="title-name">NF-VLA<span class="sr-only">:</span></span> <span class="title-rest">A Normalizing-Flow Baseline for Vision-Language-Action Learning</span></h1>
+    <ul class="authors" aria-label="Authors">
+      {authors.map(author => (
+        <li><a href={author.href} target="_blank" rel="noopener">{author.name}</a><sup>{author.affiliation}</sup></li>
+      ))}
+    </ul>
+    <p class="affiliations"><span><sup>1</sup> University of Pennsylvania</span><span><sup>2</sup> Australian National University</span></p>
+    <div class="publication-links" aria-label="Project resources">
+      <a class="button button-primary" href="https://arxiv.org/abs/2611.20314v1" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-document"/></svg>Read paper<span class="sr-only"> (opens in a new tab)</span></a>
+      <button class="button button-secondary" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg>Code (coming soon)</button>
+    </div>
+  </div>
+</section>

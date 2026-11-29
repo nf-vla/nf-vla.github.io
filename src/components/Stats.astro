@@ -1,0 +1,19 @@
+---
+const stats = [
+  { value: '98.35', unit: '%', label: 'LIBERO success' },
+  { value: '72.6', unit: '%', label: 'LIBERO-Plus success' },
+  { value: '74.1', unit: ' ms', label: 'Per action chunk' },
+];
+---
+
+<!-- SECTION: The three numbers a reader should leave with. -->
+<section class="stats shell" aria-label="Headline results">
+  <dl>
+    {stats.map(stat => (
+      <div class="stat">
+        <dt>{stat.label}</dt>
+        <dd class="stat-value">{stat.value}<span class="stat-unit">{stat.unit}</span></dd>
+      </div>
+    ))}
+  </dl>
+</section>

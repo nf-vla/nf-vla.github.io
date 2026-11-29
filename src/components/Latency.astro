@@ -1,0 +1,50 @@
+---
+import { latency } from '../data/results';
+// Compare the two stages measured for every configuration on one shared scale.
+const latencyRows = latency.table.map(row => {
+  const sampling = Number.parseFloat(row.sampling);
+  const tweedie = Number.parseFloat(row.tweedie);
+  return { ...row, samplingMs: sampling, tweedieMs: tweedie, totalMs: sampling + tweedie };
+});
+const latencyMax = Math.ceil(Math.max(...latencyRows.map(row => row.totalMs)) / 10) * 10;
+---
+
+  <section class="section-block shell latency-section" id="latency" aria-labelledby="latency-title">
+    <h3 id="latency-title">Latency</h3>
+    <p class="latency-intro">RTX 4080 SUPER, in FP32 with BF16 autocast.</p>
+    <div class="stages latency-comparison">
+      <ul class="stage-legend latency-legend" aria-label="Latency bar segments">
+        <li><span class="sampling-keys" aria-hidden="true"><i class="key" data-series="1"></i><i class="key" data-series="1" data-variant="1"></i><i class="key" data-series="1" data-variant="2"></i></span>Flow sampling</li>
+        <li><i class="key" data-series="2"></i>Tweedie step</li>
+      </ul>
+      <div class="latency-plot">
+
+      <ul class="latency-bars" aria-label="Flow sampling plus Tweedie latency by configuration, in milliseconds">
+        {latencyRows.map((row, index) => (
+          <li class:list={['latency-bar-row', { 'latency-bar-ours': row.ours }]} data-variant={row.ours ? undefined : index + 1}>
+            <span class="latency-bar-name">{row.name}{row.ours && <span class="latency-ours-label">ours</span>}</span>
+            <span class="latency-bar-track" role="img" aria-label={`${row.name}: flow sampling ${row.samplingMs.toFixed(2)} ms, Tweedie step ${row.tweedieMs.toFixed(2)} ms, combined ${row.totalMs.toFixed(2)} ms`}>
+              <span class="latency-bar-fill" style={`width:${row.totalMs / latencyMax * 100}%`}>
+                <i class="stage-seg" data-series="1" style={`flex-grow:${row.samplingMs}`} title={`Flow sampling: ${row.samplingMs.toFixed(2)} ms`}></i>
+                <i class="stage-seg" data-series="2" style={`flex-grow:${row.tweedieMs}`} title={`Tweedie step: ${row.tweedieMs.toFixed(2)} ms`}></i>
+              </span>
+            </span>
+            <span class="latency-bar-total">{row.totalMs.toFixed(2)}<span> ms</span></span>
+          </li>
+        ))}
+      </ul>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <caption class="sr-only">Inference cost of the three conditioning configurations</caption>
+        <thead><tr><th scope="col">Configuration</th><th scope="col">Flow sampling (ms)</th><th scope="col">Tweedie step (ms)</th><th scope="col">GPU memory (GB)</th><th scope="col">Flow parameters (M)</th></tr></thead>
+        <tbody>
+          {latency.table.map(row => (
+            <tr class={row.ours ? 'our-method' : undefined}><th scope="row">{row.name}{row.ours && ' (ours)'}</th><td>{row.sampling}</td><td>{row.tweedie}</td><td>{row.memory}</td><td>{row.params}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>

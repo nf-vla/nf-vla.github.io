@@ -1,0 +1,62 @@
+---
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import PublicationHeader from '../components/PublicationHeader.astro';
+import FlowExplorer from '../components/FlowExplorer.astro';
+import Stats from '../components/Stats.astro';
+import Method from '../components/Method.astro';
+import RankedBars from '../components/RankedBars.astro';
+import Ablations from '../components/Ablations.astro';
+import Latency from '../components/Latency.astro';
+import Rollouts from '../components/Rollouts.astro';
+import Citation from '../components/Citation.astro';
+import { libero, liberoPlus } from '../data/results';
+import * as rollouts from '../data/rollouts';
+---
+
+<ProjectLayout>
+  <PublicationHeader slot="header" />
+  <FlowExplorer />
+  <Stats />
+
+  <section class="section-block overview reading" id="overview" aria-label="Overview">
+    <div class="prose">
+      <p class="lead">Most vision-language-action policies generate actions with diffusion or flow matching. NF-VLA uses an autoregressive normalizing flow: an invertible map between action chunks and Gaussian noise whose likelihood is exact.</p>
+      <p>That one density does three jobs. Training maximizes its likelihood on Gaussian-smoothed action chunks, jointly with the vision-language backbone and with no auxiliary losses. Sampling inverts it. Refinement takes a single step along its score, so no separate denoiser is trained.</p>
+      <p>Starting from a pretrained vision-language backbone and trained on LIBERO without robot pretraining, NF-VLA reaches 98.35% success across the four standard suites. The same checkpoint reaches 72.6% on LIBERO-Plus with no further fine-tuning.</p>
+    </div>
+  </section>
+
+  <Method>
+    <Ablations />
+  </Method>
+
+  <section class="section-block shell" id="libero" aria-labelledby="libero-title">
+    <div class="section-heading">
+      <h2 id="libero-title">LIBERO</h2>
+    </div>
+    <RankedBars id="libero-chart" label="LIBERO benchmark" dims={libero.dims} rows={libero.rows} min={[70, 80, 70, 50, 75]} compact tooltips={false} />
+    <Rollouts id="libero-rollouts" title="One rollout per suite" items={rollouts.libero} />
+  </section>
+
+  <section class="section-band" id="libero-plus" aria-labelledby="plus-title">
+    <div class="section-block shell">
+      <div class="section-heading">
+        <h2 id="plus-title">LIBERO-Plus</h2>
+      </div>
+      <RankedBars id="plus-chart" label="LIBERO-Plus benchmark" dims={liberoPlus.dims} rows={liberoPlus.rows} compact />
+      <Rollouts id="plus-rollouts" title="One success per perturbation" items={rollouts.liberoPlus} />
+      <Rollouts id="plus-failures" title="Failure cases" items={rollouts.liberoPlusFailures} />
+    </div>
+  </section>
+
+  <Latency />
+
+  <section class="section-block reading" id="abstract" aria-labelledby="abstract-title">
+    <h2 id="abstract-title">Abstract</h2>
+    <div class="prose">
+      <p>Autoregressive normalizing flows (NFs) provide a tractable density for learning and sampling continuous robot actions. We show that a single maximum-likelihood objective can train vision–language–action (VLA) policies competitive with leading methods on manipulation benchmarks. We present NF-VLA, which combines conditional autoregressive normalizing flows with score-based action refinement. Its deep–shallow architecture concentrates visual, language, and proprioceptive prefix conditioning in a high-capacity deep block, while unconditioned shallow blocks provide a shared invertible action transformation. The vision–language backbone and flow are jointly trained by exact maximum likelihood on Gaussian-smoothed action chunks. The same learned density supplies a single score-based correction at inference, refining generated actions to account for training-time smoothing without a separately trained denoiser. Trained on LIBERO from a pretrained vision–language backbone without robot pretraining, NF-VLA achieves 98.35% success across the four standard suites and 72.6% on LIBERO-Plus using the same checkpoint without further fine-tuning. Ablations show that deep-only prefix conditioning and score-based refinement both improve closed-loop success. Together, these results establish carefully structured autoregressive flows as a competitive approach to VLA control, with one learned density supporting policy training, action generation, and refinement.</p>
+    </div>
+  </section>
+
+  <Citation />
+</ProjectLayout>

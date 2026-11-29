@@ -1,0 +1,40 @@
+---
+import { outcomeOf, type Rollout } from '../data/rollouts';
+
+interface Props {
+  id: string;
+  title: string;
+  items: Rollout[];
+}
+
+const { id, title, items } = Astro.props;
+const failed = (item: Rollout) => outcomeOf(item) === 'failure';
+// Two clips can share a label, one in each list; the control's name tells them apart.
+const name = (item: Rollout) => (failed(item) ? `${item.label} (failure)` : item.label);
+const describe = (item: Rollout) => `${item.label}. ${item.task}. ${failed(item) ? 'Failed' : 'Successful'} rollout.`;
+---
+
+<!-- Clips play only while on screen. Without JavaScript they keep the browser's own controls. -->
+<div class="rollouts">
+  <h3 id={id}>{title}</h3>
+  <ul class="rollout-grid" data-count={items.length} aria-labelledby={id}>
+    {items.map(item => (
+      <li>
+        <figure class="rollout" data-rollout>
+          <div class="rollout-frame">
+            <video src={`static/videos/${item.id}.mp4`} poster={`static/videos/${item.id}.jpg`} width="640" height="640" muted loop playsinline controls preload="none" aria-label={describe(item)}></video>
+            <span class="rollout-outcome" data-outcome={outcomeOf(item)}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><use href={failed(item) ? '#icon-failure' : '#icon-success'}/></svg>
+              {failed(item) ? 'Failure' : 'Success'}
+            </span>
+            <button class="rollout-toggle" type="button" data-enhance hidden data-name={name(item)} aria-label={`Play video: ${name(item)}`}>
+              <svg class="rollout-play" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"/></svg>
+              <svg class="rollout-pause" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pause"/></svg>
+            </button>
+          </div>
+          <figcaption><strong>{item.label}</strong><span>{item.task}</span></figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</div>

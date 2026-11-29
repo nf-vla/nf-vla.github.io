@@ -1,0 +1,34 @@
+---
+import ArchitectureFigure from './ArchitectureFigure.astro';
+
+---
+
+<section class="section-band" id="method" aria-labelledby="method-title">
+  <div class="shell section-block">
+    <div class="section-heading">
+      <h2 id="method-title">Deep: see the scene<br />Shallow: encode &amp; decode actions</h2>
+    </div>
+
+    <figure class="method-figure">
+      <div class="method-panel"><ArchitectureFigure /></div>
+      <figcaption class="figure-caption">NF-VLA architecture for training and sampling. Vision–language features and proprioception are projected into a shared prefix C<sub>t</sub> that conditions only the deep flow block. (a) Training maps normalized, Gaussian-perturbed action chunks through the shallow blocks and the deep block to latents Z, evaluating affine coefficients in parallel and optimizing the exact negative log-likelihood. (b) Sampling reverses the blocks, recovering tokens autoregressively from Gaussian noise before Tweedie denoising and action unnormalization.</figcaption>
+    </figure>
+
+    <div class="method-notes">
+      <article>
+        <h3>Context enters once</h3>
+        <p>Image, instruction and proprioception features condition only the 14-layer deep block. The shallow blocks see no context and act as a shared invertible map between actions and intermediate latents.</p>
+      </article>
+      <article>
+        <h3>Trained by exact likelihood</h3>
+        <p>Each affine autoregressive block has a triangular Jacobian, so the log-likelihood of a smoothed action chunk is exact. The flow, the projections and the backbone are optimized with this single loss.</p>
+      </article>
+      <article>
+        <h3>Refined by its own score</h3>
+        <p>Sampling inverts the flow from Gaussian noise, then takes one Tweedie step along the gradient of the same learned density. No separate denoiser is trained.</p>
+      </article>
+    </div>
+
+  </div>
+  <slot />
+</section>

@@ -1,0 +1,64 @@
+/* Rollout clips: a quiet grid of square videos under each benchmark chart. */
+.rollouts { margin-top: clamp(2.75rem, 5vw, 4rem); }
+.rollouts + .rollouts { margin-top: clamp(2.5rem, 4vw, 3.25rem); }
+.rollout-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-top: 1.1rem; padding: 0; list-style: none; }
+.rollout-grid > li { grid-column: span 3; min-width: 0; }
+/* Seven clips sit as three over four, so neither row ends ragged. Any other count falls back to rows of four. */
+.rollout-grid[data-count="7"] > li:nth-child(-n+3) { grid-column: span 4; }
+
+.rollout-frame { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 1rem; background: var(--accent-soft); }
+/* A hairline over the picture keeps pale footage from dissolving into the page. */
+.rollout-frame::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--hairline); border-radius: inherit; pointer-events: none; }
+.rollout-frame video { height: 100%; object-fit: cover; }
+.js .rollout-frame video { cursor: pointer; }
+
+/* Outcome: an icon and a word on every clip, so the result never rests on colour or on the heading. */
+.rollout-outcome { position: absolute; top: .625rem; left: .625rem; display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .58rem .22rem .28rem; border-radius: 1rem; background: rgb(40 40 46 / 72%); color: #fff; font-size: .75rem; font-weight: 600; line-height: 1.25; -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); pointer-events: none; }
+.rollout-outcome svg { flex: none; width: .9375rem; height: .9375rem; fill: var(--good); }
+.rollout-outcome[data-outcome="failure"] svg { fill: var(--critical); }
+
+/* Play and pause: a small translucent control that stays put, so every clip can be stopped. */
+.rollout-toggle { position: absolute; right: .625rem; bottom: .625rem; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: rgb(48 48 54 / 58%); color: #fff; -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); transition: transform 100ms ease-out, background-color 150ms ease; }
+/* The target is larger than the mark. */
+.rollout-toggle::before { content: ''; position: absolute; inset: -.4rem; border-radius: 50%; }
+.rollout-toggle svg { grid-area: 1 / 1; width: .875rem; height: .875rem; fill: currentColor; }
+.rollout-toggle:active { transform: scale(.92); }
+.rollout-toggle:focus-visible { outline-color: #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgb(0 0 0 / 55%); }
+.rollout-pause, .rollout[data-playing] .rollout-play { display: none; }
+.rollout[data-playing] .rollout-pause { display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .rollout-toggle:hover { background: rgb(48 48 54 / 78%); }
+}
+
+.rollout figcaption { display: flex; flex-direction: column; gap: .2rem; margin-top: .75rem; }
+.rollout figcaption strong { font-size: .875rem; font-weight: 600; line-height: 1.35; letter-spacing: -.012em; }
+.rollout figcaption span { color: var(--secondary); font-size: .8125rem; line-height: 1.5; text-wrap: pretty; }
+
+@media (max-width: 60rem) {
+  .rollout-grid { gap: 1.5rem .875rem; }
+  .rollout-grid > li, .rollout-grid[data-count="7"] > li:nth-child(-n+3) { grid-column: span 6; }
+  /* Seven become two, two and three. */
+  .rollout-grid[data-count="7"] > li:nth-child(n+5) { grid-column: span 4; }
+}
+@media (max-width: 40rem) {
+  .rollout-grid { gap: 1.35rem .75rem; }
+  .rollout-frame { border-radius: .875rem; }
+  /* On a phone the first of seven takes the full width and the rest pair up. */
+  .rollout-grid[data-count="7"] > li:first-child { grid-column: span 12; }
+  .rollout-grid[data-count="7"] > li:nth-child(n+2) { grid-column: span 6; }
+  .rollout figcaption span { font-size: .78125rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rollout-toggle:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rollout-toggle, .rollout-outcome { background: #303036; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .rollout-toggle, .rollout-outcome { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1.5px #fff; }
+}
+@media print {
+  .rollout-toggle { display: none !important; }
+  .rollout-outcome { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rollout-grid > li { break-inside: avoid; }
+}

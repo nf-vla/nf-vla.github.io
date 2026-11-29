@@ -1,0 +1,68 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/index.css';
+import '../styles/flow.css';
+import '../styles/charts.css';
+import '../styles/rollouts.css';
+
+const title = 'NF-VLA: A Normalizing-Flow Baseline for Vision-Language-Action Learning';
+const description = 'NF-VLA trains a vision-language-action policy with one exact maximum-likelihood objective. An autoregressive normalizing flow with deep-only conditioning and score-based action refinement reaches 98.35% on LIBERO.';
+const authors = ['Ruichen Deng', 'Qinyu Zhao', 'Yong-Hyun Park', 'Mutian Tong', 'Liang Zheng', 'Jiatao Gu'];
+const absolute = (path: string) => (Astro.site ? new URL(path, new URL(Astro.url.pathname, Astro.site)).href : path);
+const shareImage = absolute('static/images/share.png');
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171719" media="(prefers-color-scheme: dark)">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={shareImage}>
+  <meta property="og:image:alt" content="NF-VLA: a normalizing-flow baseline for vision-language-action learning">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={shareImage}>
+  <!-- Scholarly metadata for indexers. -->
+  <meta name="citation_title" content={title}>
+  {authors.map(author => <meta name="citation_author" content={author}>)}
+  <meta name="citation_publication_date" content="2026/11/15">
+  <meta name="citation_conference_title" content="Conference on Robot Learning (CoRL)">
+  <meta name="citation_arxiv_id" content="2611.20314">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.20314v1">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+  <script>
+    import '../scripts/index.js';
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-document" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 20"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="icon-success" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="m4.4 8.4 2.4 2.4 4.8-5.3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-failure" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="m5.3 5.3 5.4 5.4m0-5.4-5.4 5.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M7.5 4.6v14.8a1 1 0 0 0 1.52.85l12-7.4a1 1 0 0 0 0-1.7l-12-7.4a1 1 0 0 0-1.52.85z"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M6.5 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm8 0h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="icon-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5a4 4 0 0 1 3.3 1.8l4.4 6.4a4 4 0 0 0 3.3 1.8H21m-3-3 3 3-3 3M3 17h3.5a4 4 0 0 0 3.3-1.8M14.2 8.8A4 4 0 0 1 17.5 7H21m-3-3 3 3-3 3"/></symbol>
+  </svg>
+  <Header />
+  <main id="main">
+    <slot name="header" />
+    <div class="project-content">
+      <slot />
+    </div>
+  </main>
+  <Footer />
+</body>
+</html>

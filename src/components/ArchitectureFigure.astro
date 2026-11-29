@@ -1,0 +1,28 @@
+---
+import { architectureSvg, figureCss, LIGHT, type Palette } from '../lib/architecture';
+
+// Keep the figure's accents local; shared page tokens supply neutral surfaces.
+const page: Palette = {
+  ...LIGHT,
+  ink: 'var(--ink)',
+  secondary: 'var(--secondary)',
+  line: 'var(--rule)',
+  wash: 'var(--surface)',
+  surface: 'var(--panel)',
+  latent: 'var(--latent)',
+  latentSoft: 'color-mix(in oklab, var(--latent) 22%, var(--panel))',
+};
+const dark: Palette = {
+  ...page,
+  flow: '#a5b0e1',
+  flowShallow: '#343849',
+  flowDeep: '#454d6c',
+  action: '#e699b2',
+  actionSoft: '#4a303c',
+  context: '#8ac7bd',
+  contextSoft: '#2d4542',
+};
+---
+
+<style is:inline set:html={`${figureCss(page, '.architecture')}\n@media (prefers-color-scheme: dark) {${figureCss(dark, '.architecture')}}`}></style>
+<div class="architecture" tabindex="0" role="group" aria-label="NF-VLA architecture figure, scrollable on small screens" set:html={architectureSvg()} />

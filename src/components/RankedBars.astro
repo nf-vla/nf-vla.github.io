@@ -1,0 +1,47 @@
+---
+import type { Row } from '../data/results';
+
+interface Props {
+  id: string;
+  /** What the chart measures, used for accessible names. */
+  label: string;
+  dims: string[];
+  rows: Row[];
+  /** Column shown first. Defaults to the last one (the average). */
+  initial?: number;
+  min?: number | number[];
+  compact?: boolean;
+  tooltips?: boolean;
+}
+
+const { id, label, dims, rows, min = 0, compact = false, tooltips = true } = Astro.props;
+const initial = Astro.props.initial ?? dims.length - 1;
+const minima = dims.map((_, index) => Array.isArray(min) ? min[index] : min);
+const at = (value: number) => ((value - minima[initial]) / (100 - minima[initial])) * 100;
+
+// Rank by the chosen column; ties keep the paper's table order.
+const order = rows.map((_, index) => index).sort((a, b) => rows[b].values[initial] - rows[a].values[initial] || a - b);
+const rank: number[] = [];
+order.forEach((row, position) => { rank[row] = position; });
+---
+
+<div class:list={['chart ranked', { 'ranked-compact': compact }]} id={id} data-ranked data-minima={minima.join(',')} data-dims={dims.join('|')}>
+  <div class="chart-controls" data-enhance hidden>
+    <div class="segmented" role="radiogroup" aria-label={`${label}: choose a column`} data-segmented>
+      <span class="segmented-thumb" aria-hidden="true"></span>
+      {dims.map((dim, d) => (
+        <label><input type="radio" name={`${id}-dim`} value={d} checked={d === initial}><span>{dim}</span></label>
+      ))}
+    </div>
+  </div>
+
+  <ul class="rank-list" style={`--rows:${rows.length}`} aria-label={`${label}, success rate in percent`}>
+    {rows.map((row, index) => (
+      <li class="rank-row" data-ours={row.ours ? '' : undefined} data-values={row.values.join(',')} style={`--rank:${rank[index]}`} tabindex={rank[index] === 0 ? 0 : -1}>
+        <span class="rank-name"><span data-name>{row.name}{row.sub && <sub>{row.sub}</sub>}{row.note && <span class="rank-note"> {row.note}</span>}</span>{row.ours && <span class="rank-tag">ours</span>}</span>
+        <span class="rank-track"><span class="rank-sled" style={`transform:translateX(${(at(row.values[initial]) - 100).toFixed(2)}%)`}><span class="rank-fill"></span><span class="rank-value">{row.values[initial].toFixed(1)}</span></span></span>
+      </li>
+    ))}
+  </ul>
+  {tooltips && <div class="chart-tooltip" hidden aria-hidden="true"></div>}
+</div>
