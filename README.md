@@ -1,14 +1,13 @@
-# NF-VLA project page
+# NF-VLA: A Normalizing-Flow Baseline for Vision-Language-Action Learning
 
-Project page for *NF-VLA: A Normalizing-Flow Baseline for Vision-Language-Action Learning* (CoRL 2026).
+G2A: From Generative Models to Robot Actions, Workshop at CoRL 2026
 
-## Run it locally
+project page: https://nf-vla.github.io/
 
-Needs Node.js 24 (see `.nvmrc`).
+
+## Run page locally
 
 ```sh
-nvm use
-npm ci
-npm run dev      # http://localhost:4321
-npm run build    # static site in dist/
-```
+git clone https://github.com/nf-vla/nf-vla.github.io.git
+cd nf-vla.github.io
+npm run dev      # http://localh
